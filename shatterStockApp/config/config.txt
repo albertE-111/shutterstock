@@ -1,0 +1,3 @@
+#gemini
+GeminiApi = xxxxxx
+DataDir = xxx\shatterStock

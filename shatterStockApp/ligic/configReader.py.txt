@@ -1,0 +1,39 @@
+class ConfigReader:
+    def __init__(self):
+        pass
+
+    def read_config(self, file_path) -> dict:
+        """
+        Liest die Konfigurationsdatei ein und gibt ein Dictionary zurück.
+        """
+        config_dict = {}
+
+        try:
+            with open(file_path, 'r', encoding='utf-8') as file:
+                for line in file:
+                    # Entferne Leerzeichen am Anfang/Ende
+                    line = line.strip()
+
+                    # Überspringe Leerzeilen und Kommentare
+                    if not line or line.startswith('#'):
+                        continue
+
+                    # Trenne Key und Value am ersten '=' Zeichen
+                    if '=' in line:
+                        key, value = line.split('=', 1)
+
+                        # Bereinige Key und Value (entferne Leerzeichen und Anführungszeichen)
+                        clean_key = key.strip()
+                        clean_value = value.strip().strip('"').strip("'")
+
+                        config_dict[clean_key] = clean_value
+
+        except FileNotFoundError:
+            print(f"Fehler: Die Datei '{file_path}' wurde nicht gefunden.")
+        except Exception as e:
+            print(f"Ein unerwarteter Fehler ist aufgetreten: {e}")
+
+        return config_dict
+
+
+
