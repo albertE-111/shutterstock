@@ -1,0 +1,73 @@
+import csv
+import os
+
+from .configReader import ConfigReader
+
+class CSV_for_schutterstock:
+    def __init__(self):
+
+        config_dict = ConfigReader().read_config("config/config.txt")
+
+        print(config_dict)
+        if "DataDir" in config_dict.keys():
+            self.data_dir = config_dict["DataDir"]
+        else:
+            raise Exception("DataDir not in Config.txt")
+
+        self.filesIn_path = os.path.join(self.data_dir,"filesIn")
+        self.filesResult_path = os.path.join(self.data_dir, "filesResult")
+
+    def erstelle_csv_aus_dateiliste(self,datei_dicts, zielpfad):
+        print("Start erstelle_csv_aus_dateiliste")
+        # Die Header-Zeile wie gewünscht
+        header = [
+            "Filename", "Description", "Keywords", "Categories",
+            "Editorial", "Mature content", "illustration"
+        ]
+
+        try:
+            # 'newline=""' ist wichtig, um unter Windows keine Leerzeilen zu erzeugen
+            with open(zielpfad, mode='w', encoding='utf-8', newline='') as datei:
+                writer = csv.DictWriter(datei, fieldnames=header)
+
+                # Header schreiben
+                writer.writeheader()
+
+                # Zeilen schreiben
+                for eintrag in datei_dicts:
+                    # Wir erstellen ein Zeilen-Dict, das alle Header-Keys hat.
+                    # 'Filename' kommt aus deiner Liste, der Rest bleibt leer.
+                    zeile = {
+                        "Filename": eintrag.get("Filename", ""),
+                        "Description": eintrag.get("Description", ""),
+                        "Keywords": eintrag.get("Keywords", ""),
+                        "Categories": eintrag.get("Category", ""),
+                        "Editorial": "no",
+                        "Mature content": "no",
+                        "illustration": "yes"
+                    }
+                    writer.writerow(zeile)
+
+            print(f"Erfolgreich gespeichert unter: {zielpfad}")
+
+        except Exception as e:
+            print(f"Fehler beim Schreiben der Datei: {e}")
+
+    def liste_dateien_als_dicts(self):
+        dateien_liste = []
+        print(self.filesIn_path)
+
+        # Überprüfen, ob der Pfad existiert
+        if not os.path.exists(self.filesIn_path):
+            print("Der angegebene Ordner wurde nicht gefunden.")
+            return dateien_liste
+
+        # Alle Einträge im Ordner durchlaufen
+        for dateiname in os.listdir(self.filesIn_path):
+            # Sicherstellen, dass es eine Datei ist (kein Unterordner)
+            if os.path.isfile(os.path.join(self.filesIn_path, dateiname)):
+                # Dictionary erstellen und zur Liste hinzufügen
+                datei_info = {"Filename": dateiname}
+                dateien_liste.append(datei_info)
+
+        return dateien_liste
